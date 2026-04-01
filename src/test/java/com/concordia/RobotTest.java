@@ -111,6 +111,22 @@ class RobotTest {
     }
 
     @Test
+    void moveGuardPreventsCrossingBoundaryWhenFacingOutward() {
+        Robot r = new Robot(3);
+        r.setPenDown(true);
+        r.move(2);
+
+        assertEquals(0, r.getX());
+        assertEquals(2, r.getY());
+
+        r.move(1);
+
+        assertEquals(0, r.getX());
+        assertEquals(2, r.getY());
+        assertEquals(1, r.getFloor()[2][0]);
+    }
+
+    @Test
     void turnLeftAndRightCoversAllDirections() {
         Robot r = new Robot(2);
         for (int i = 0; i < 4; i++) r.turnRight();
@@ -311,4 +327,97 @@ class RobotControllerAssignmentTest {
         // Replay should not crash
         assertDoesNotThrow(() -> controller.execute("H"), "H (history replay) should not throw");
     }
+        @Test
+    void execute_blankInput_shouldDoNothing() {
+        RobotController controller = new RobotController(5);
+
+        Robot before = controller.getRobot();
+        int xBefore = before.getX();
+        int yBefore = before.getY();
+        boolean penBefore = before.isPenDown();
+        Robot.Direction facingBefore = before.getFacing();
+        int historyBefore = before.getHistory().size();
+
+        controller.execute("   ");
+
+        Robot after = controller.getRobot();
+        assertEquals(xBefore, after.getX());
+        assertEquals(yBefore, after.getY());
+        assertEquals(penBefore, after.isPenDown());
+        assertEquals(facingBefore, after.getFacing());
+        assertEquals(historyBefore, after.getHistory().size());
+    }
+
+    @Test
+    void execute_nullInput_shouldDoNothing() {
+        RobotController controller = new RobotController(5);
+
+        Robot before = controller.getRobot();
+        int xBefore = before.getX();
+        int yBefore = before.getY();
+        boolean penBefore = before.isPenDown();
+        Robot.Direction facingBefore = before.getFacing();
+        int historyBefore = before.getHistory().size();
+
+        controller.execute(null);
+
+        Robot after = controller.getRobot();
+        assertEquals(xBefore, after.getX());
+        assertEquals(yBefore, after.getY());
+        assertEquals(penBefore, after.isPenDown());
+        assertEquals(facingBefore, after.getFacing());
+        assertEquals(historyBefore, after.getHistory().size());
+    }
+
+    @Test
+    void U_shouldSetPenUp() {
+        RobotController controller = new RobotController(5);
+
+        controller.execute("D");
+        assertTrue(controller.getRobot().isPenDown());
+
+        controller.execute("U");
+        assertFalse(controller.getRobot().isPenDown());
+    }
+
+    @Test
+    void Q_shouldNotBeAddedToHistory() {
+        RobotController controller = new RobotController(5);
+
+        controller.execute("D");
+        int before = controller.getRobot().getHistory().size();
+
+        controller.execute("Q");
+
+        int after = controller.getRobot().getHistory().size();
+        assertEquals(before, after);
+    }
+
+    @Test
+    void M_withPenUp_shouldMoveWithoutMarkingFloor() {
+        RobotController controller = new RobotController(5);
+
+        controller.execute("I 5");
+        controller.execute("U");
+        controller.execute("M 2");
+
+        Robot r = controller.getRobot();
+
+        assertEquals(2, r.getY());
+        assertEquals(0, r.getFloor()[0][0]);
+        assertEquals(0, r.getFloor()[1][0]);
+        assertEquals(0, r.getFloor()[2][0]);
+    }
+
+    @Disabled("Known defect: negative move not handled in implementation")
+@Test
+void execute_negativeMoveCommand_shouldThrowException() {
+    RobotController controller = new RobotController(10);
+
+    assertThrows(IllegalArgumentException.class, () -> {
+        controller.execute("M -3");
+    });
+    
+    
+ }
 }

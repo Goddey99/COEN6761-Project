@@ -47,14 +47,18 @@ public class Robot {
                 case WEST  -> nextX--;
             }
 
-            if (nextX >= 0 && nextX < size && nextY >= 0 && nextY < size) {
-                x = nextX;
-                y = nextY;
-                if (penDown) floor[y][x] = 1;
-            } else {
+            if (!isWithinBounds(nextX, nextY)) {
                 break; // Stop at boundary
             }
+
+            x = nextX;
+            y = nextY;
+            if (penDown) floor[y][x] = 1;
         }
+    }
+
+    private boolean isWithinBounds(int nextX, int nextY) {
+        return nextX >= 0 && nextX < size && nextY >= 0 && nextY < size;
     }
 
     public void turnRight() { facing = facing.turnRight(); }
